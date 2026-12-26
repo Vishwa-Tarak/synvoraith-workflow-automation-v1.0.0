@@ -1,9 +1,9 @@
 import { Router } from "express";
 import authMiddleware from "../middlewares/authMiddleware.js";
-import { userSignin, userSignup } from "../controllers/user.controller.js";
+import { userDemoAccess, userSignin, userSignup } from "../controllers/user.controller.js";
 const userRouter = Router()
 
-userRouter.route("/signup")
+userRouter.route("/demo")\n  .post(userDemoAccess)\n\nuserRouter.route("/signup")
   .post(userSignup)
 
 userRouter.route('/signin')
