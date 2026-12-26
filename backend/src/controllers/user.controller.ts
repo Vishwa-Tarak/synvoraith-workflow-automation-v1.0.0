@@ -85,8 +85,10 @@ export async function userSignin(req: Request, res: Response) {
         })
 
         return res
-          .cookie("accessToken",accessToken,{
-              httpOnly: true, 
+          .cookie("accessToken", accessToken, {
+              httpOnly: true,
+              sameSite: "none",
+              secure: true
           })
           .status(200).json(
               new ApiResponse(true, "Login successfull", { username: user.username })
