@@ -18,7 +18,10 @@ export default function SignupPage() {
     setLoading(true); setMessage(""); setIsError(false);
     try {
       const { data } = await axiosInstance.post("/api/v1/user/signup", { username, email, password });
-      if (!data?.data?.username) throw new Error("The server did not return the account username.");
+      const accountUsername = data?.data?.username;
+      if (!accountUsername) throw new Error("The server did not return the account username.");
+      localStorage.setItem("synvoraith_username", accountUsername);
+      localStorage.setItem("synvoraith_username", username);
       router.push("/workspace");
     } catch (error: any) {
       setIsError(true);
