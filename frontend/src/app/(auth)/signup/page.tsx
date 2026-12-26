@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { axiosInstance } from "@/helpers/axios";
 
 export default function SignupPage() {
+  const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,10 +18,11 @@ export default function SignupPage() {
     setLoading(true); setMessage(""); setIsError(false);
     try {
       const { data } = await axiosInstance.post("/api/v1/user/signup", { username, email, password });
-      setMessage(data?.message || "Your account has been created. You can now sign in.");
+      if (!data?.data?.username) throw new Error("The server did not return the account username.");
+      router.push("/workspace");
     } catch (error: any) {
       setIsError(true);
-      setMessage(error?.response?.data?.message || "Unable to create your account. Please try again.");
+      setMessage(error?.response?.data?.message || error?.message || "Unable to create your account. Please try again.");
     } finally { setLoading(false); }
   }
 
