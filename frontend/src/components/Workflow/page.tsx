@@ -1,7 +1,8 @@
 'use client';
 import '@xyflow/react/dist/style.css';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, Background, Controls, Position, Handle, ReactFlowProvider, NodeTypes, useStoreApi } from '@xyflow/react';
+import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, Background, Controls, Position, Handle, ReactFlowProvider, useStoreApi } from '@xyflow/react';
+import type { Node, Edge, NodeChange, EdgeChange, Connection, ReactFlowInstance, NodeTypes } from '@xyflow/react';
 import { axiosInstance } from "@/helpers/axios";
 import { ReactFlowNode, ReactFlowAINode, ReactFlowTriggerNode, ReactFlowLLM, ReactFlowTool } from './ReactFlow/Nodes';
 
@@ -33,15 +34,15 @@ import { ReactFlowNode, ReactFlowAINode, ReactFlowTriggerNode, ReactFlowLLM, Rea
 export default function Workflow({ username, slug }: { username: string, slug: string }) {
 
   const [cnt, setCnt] = useState(4)
-  const [workflowDB, setWorkflowDB] = useState(null)
+  const [workflowDB, setWorkflowDB] = useState<any>(null)
   const [newWorkflowName,setNewWorkflowName]=useState(slug)
-  const [triggerActions, setTriggerActions] = useState([])
-  const [nodeActions, setNodeActions] = useState([])
-  const [toolForms, setToolForms] = useState([])
-  const [userCredentials, setUserCredentials] = useState(null)
-  const [credentialForms, setCredentialForms] = useState([])
+  const [triggerActions, setTriggerActions] = useState<any[]>([])
+  const [nodeActions, setNodeActions] = useState<any[]>([])
+  const [toolForms, setToolForms] = useState<any[]>([])
+  const [userCredentials, setUserCredentials] = useState<any>(null)
+  const [credentialForms, setCredentialForms] = useState<any[]>([])
 
-  const [workflow, setWorkflow] = useState({
+  const [workflow, setWorkflow] = useState<any>({
     name: slug,
     requestedTrigger: null,
     requestedNodes: [],
@@ -49,11 +50,11 @@ export default function Workflow({ username, slug }: { username: string, slug: s
     requestedLLMS: []
   })
 
-  const [trigger, setTrigger] = useState(null)
-  const [nodes, setNodes] = useState([]);
-  const [edges, setEdges] = useState([]);
-  const reactFlowWrapper = useRef(null);
-  const [reactFlowInstance, setReactFlowInstance] = useState(null);
+  const [trigger, setTrigger] = useState<any>(null)
+  const [nodes, setNodes] = useState<Node[]>([]);
+  const [edges, setEdges] = useState<Edge[]>([]);
+  const reactFlowWrapper = useRef<HTMLDivElement | null>(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
 
   const [workflowInfoExpanded, setWorkflowInfoExpanded] = useState(false);
   const [nodeActionsExpanded, setNodeActionsExpanded] = useState(false);
@@ -61,7 +62,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
   const [llmsExpanded, setLlmsExpanded] = useState(false);
   const [toolsExpanded, setToolsExpanded] = useState(false);
 
-  const [createdObjects, setCreatedObjects] = useState({
+  const [createdObjects, setCreatedObjects] = useState<Record<string, string[]>>({
     node: [],
     aiNode: [],
     tool: [],
@@ -140,11 +141,11 @@ export default function Workflow({ username, slug }: { username: string, slug: s
   }, [nodeActions, triggerActions, credentialForms, toolForms]); // Dependency on nodeActions and triggerActions
 
 
-  const onNodesChange = (changes) => {
+  const onNodesChange = (changes: NodeChange[]) => {
     setNodes((nds) => applyNodeChanges(changes, nds))
   }
 
-  const onEdgesChange = (changes) => {
+  const onEdgesChange = (changes: EdgeChange[]) => {
     setEdges((eds) => applyEdgeChanges(changes, eds))
 
     setTimeout(() => {
@@ -152,7 +153,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
     }, 2000)
   }
 
-  function updateWorkflow(source: string, sourceRole: string, target: string, targetRole: string, sourceHandle: string, targetHandle: string) {
+  function updateWorkflow(source: string, sourceRole: string, target: string, targetRole: string, sourceHandle: string | null, targetHandle: string | null) {
     console.log('inside updateWorkflow, sourceRole : ', sourceRole, ' targetRole : ', targetRole);
     try {
       if (sourceRole == 'trigger') {
@@ -290,7 +291,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
     }
   }
 
-  const onConnect = (params) => {
+  const onConnect = (params: Connection) => {
     let { source, target, sourceHandle, targetHandle } = params
     console.log('inside onConnect params : ', params)
 
@@ -404,14 +405,14 @@ export default function Workflow({ username, slug }: { username: string, slug: s
   }
 
   // Handle drag over (runs while dragging over canvas)
-  const onDragOver = (event) => {
+  const onDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     console.log('Dragging over canvas'); // Log to see it fire repeatedly
     event.preventDefault(); // Allow dropping
     event.dataTransfer.dropEffect = 'move';
   }
 
   // Handle drop (runs when you release)
-  const onDrop = (event) => {
+  const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     console.log('inside onDrop');
 
     event.preventDefault();
@@ -514,7 +515,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
     setCreatedObjects({ ...createdObjects })
   }
 
-  const onInit = (instance) => {
+  const onInit = (instance: ReactFlowInstance) => {
     console.log('React Flow initialized!');
     setReactFlowInstance(instance); // Store the instance
   };
