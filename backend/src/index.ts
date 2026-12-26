@@ -1,62 +1,63 @@
-import dotenv from "dotenv"
-dotenv.config()
-import express from "express"
-import startServer from "./helpers/startServer.js"
-import { createCredentialForms, createNodeActions, createToolForm, createTriggerActions } from "./helpers/seed.js"
-import cookieParser from "cookie-parser"
-import userRouter from "./routes/user.route.js"
-import credentialsRouter from "./routes/credential.route.js"
-import workflowRouter from "./routes/workflow.route.js"
-import triggerRouter from "./routes/trigger.route.js"
-import actionRouter from "./routes/action.route.js"
-import toolsRouter from "./routes/tool.route.js"
-import cors from "cors"
-import executionInstanceRouter from "./routes/execution.route.js"
+import dotenv from "dotenv";
+dotenv.config();
+import express from "express";
+import startServer from "./helpers/startServer.js";
+import { createCredentialForms, createNodeActions, createToolForm, createTriggerActions } from "./helpers/seed.js";
+import cookieParser from "cookie-parser";
+import userRouter from "./routes/user.route.js";
+import credentialsRouter from "./routes/credential.route.js";
+import workflowRouter from "./routes/workflow.route.js";
+import triggerRouter from "./routes/trigger.route.js";
+import actionRouter from "./routes/action.route.js";
+import toolsRouter from "./routes/tool.route.js";
+import cors from "cors";
+import executionInstanceRouter from "./routes/execution.route.js";
 
-const app = express()
-app.use(express.json())
-app.use(cookieParser())
+const app = express();
+app.use(express.json());
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL?.trim(),
+  origin: (origin, callback) => {
+    // Permit server-to-server requests and explicitly configured frontend origins.
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error("Origin is not allowed by CORS"));
+  },
   credentials: true,
 }));
 
-app.get("/", (req, res) => {
-  res.send("Hello World")
-})
+app.get("/", (_req, res) => {
+  res.send("Synvoraith Workflow Automation API");
+});
 
-app.use("/api/v1/user", userRouter)
-app.use("/api/v1/credential", credentialsRouter)
-app.use("/api/v1/workflow", workflowRouter)
-app.use("/api/v1/trigger", triggerRouter)
-app.use("/api/v1/action", actionRouter)
-app.use("/api/v1/tool", toolsRouter)
-app.use("/api/v1/execution", executionInstanceRouter)
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "synvoraith-workflow-api" });
+});
 
-startServer(app)
+app.use("/api/v1/user", userRouter);
+app.use("/api/v1/credential", credentialsRouter);
+app.use("/api/v1/workflow", workflowRouter);
+app.use("/api/v1/trigger", triggerRouter);
+app.use("/api/v1/action", actionRouter);
+app.use("/api/v1/tool", toolsRouter);
+app.use("/api/v1/execution", executionInstanceRouter);
 
-//TODO everytime in credentialController a credential is created for telegram we set telegram webhook url using the bot_token user gives us from frontend
+startServer(app);
 
-// async function setWebhook() {
-// //  FOR THE EACH INDIVIDUAL
-//   const WEBHOOK_URL=`${process.env.BACKEND_URL}/api/v1/execution/soham3/telegram_webhook`
-
-//   // const WEBHOOK_URL=`${process.env.BACKEND_URL}/api/v1/execution/telegram_webhook`
-//   const url = `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/setWebhook?url=${WEBHOOK_URL}`;
-//   const res = await fetch(url);
-//   const data = await res.json();
-//   console.log('Webhook set:', data);
-// }
-
-
-// setWebhook()
-
+// TODO: configure Telegram webhooks per user's credential when a backend URL is available.
 setTimeout(() => {
-  //used seed functions here as needed 
-  // createNodeActions()
-  // createTriggerActions()
-  // createCredentialForms()
-  //  createToolForm()
-}, 5000)
+  // Seed functions can be enabled here when required:
+  // createNodeActions();
+  // createTriggerActions();
+  // createCredentialForms();
+  // createToolForm();
+}, 5000);
