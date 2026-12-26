@@ -37,7 +37,7 @@ export async function userSignup(req: Request, res: Response) {
             httpOnly: true, 
         })
         .status(201).json(
-            new ApiResponse(true, "User signup successfully")
+            new ApiResponse(true, "User signup successfully", { username: user.username })
         )
     } catch (error) {
         console.log('ERROR :: ',error);
@@ -87,7 +87,7 @@ export async function userSignin(req: Request, res: Response) {
               httpOnly: true, 
           })
           .status(200).json(
-              new ApiResponse(true, "Login successfull")
+              new ApiResponse(true, "Login successfull", { username: user.username })
           )
         
     } catch (error) {
