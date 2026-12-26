@@ -388,7 +388,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
   //   event.dataTransfer.effectAllowed = 'move'; // Allow moving
   // }, []);
 
-  const onDragStart = (data, instanceType: string) => (event: React.DragEvent) => {
+  const onDragStart = (data: any, instanceType: string) => (event: React.DragEvent) => {
     console.log('Dragging started! instance :', data.name, 'Type:', data.type);
     console.log('instanceType ; ', instanceType);
 
