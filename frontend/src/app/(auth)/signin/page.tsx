@@ -19,6 +19,7 @@ export default function SigninPage() {
       const { data } = await axiosInstance.post("/api/v1/user/signin", { identifier, password });
       const username = data?.data?.username;
       if (!username) throw new Error("The server did not return the account username.");
+      localStorage.setItem("synvoraith_username", username);
       router.push("/workspace");
     } catch (error: any) {
       setIsError(true);
