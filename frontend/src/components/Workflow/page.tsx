@@ -601,7 +601,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
 
   async function helperUpdateWorkflow() {
     try {
-      const {data:response}=await axiosInstance.put(`api/v1/workflow/${slug}`,{
+      const {data:response}=await axiosInstance.put(`/api/v1/workflow/${slug}`,{
         workflow:{
           ...workflow,
           name:newWorkflowName
