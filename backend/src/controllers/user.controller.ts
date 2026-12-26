@@ -98,3 +98,43 @@ export async function userSignin(req: Request, res: Response) {
         )
     }
 }
+
+// Public demo access is disabled unless the deployment owner explicitly configures
+// a dedicated demo account through environment variables.
+export async function userDemoAccess(_req: Request, res: Response) {
+  try {
+    if (process.env.DEMO_ACCESS_ENABLED !== "true") {
+      return res.status(404).json(new ApiResponse(false, "Demo access is not enabled on this deployment."));
+    }
+
+    const username = process.env.DEMO_USERNAME?.trim();
+    const email = process.env.DEMO_EMAIL?.trim();
+    const password = process.env.DEMO_PASSWORD;
+
+    if (!username || !email || !password || password.length < 12) {
+      return res.status(503).json(new ApiResponse(false, "Demo account configuration is incomplete."));
+    }
+
+    let user = await User.findOne({ username });
+    if (!user) {
+      const emailOwner = await User.findOne({ email });
+      if (emailOwner) {
+        return res.status(409).json(new ApiResponse(false, "Demo email is already assigned to another account."));
+      }
+      user = await User.create({ username, email, password });
+    }
+
+    const accessToken = generateAccessToken({ _id: user._id, username: user.username });
+    return res
+      .cookie("accessToken", accessToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true
+      })
+      .status(200)
+      .json(new ApiResponse(true, "Demo session started", { username: user.username }));
+  } catch (error) {
+    console.error("ERROR :: userDemoAccess :", error);
+    return res.status(500).json(new ApiResponse(false, "Unable to start demo session."));
+  }
+}
