@@ -1,13 +1,15 @@
 import connectDB from "../lib/connectDB.js";
 
-export default async function startServer(app:any){
+export default async function startServer(app: any) {
+  const port = Number(process.env.PORT) || 3001;
+
   try {
-    await connectDB()
-    app.listen(process.env.PORT,()=>{
-      console.log('Server listening on port : ',process.env.PORT);
-    })
+    await connectDB();
+    app.listen(port, () => {
+      console.log("Server listening on port:", port);
+    });
   } catch (error) {
-    console.log('Failed to connect DB,shutting down gracefully');
-    process.exit(0)
+    console.error("Failed to start server because the database connection failed:", error);
+    process.exit(1);
   }
 }
