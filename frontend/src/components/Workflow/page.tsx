@@ -161,7 +161,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
         //working of source -> node might be same as souce -> aiNode
         if (targetRole == 'node' || targetRole == 'aiNode') {
           //update the triggerIdentityNo for that node in the requestedNodes in workflow
-          let nodeObj = workflow.requestedNodes.filter((node) => node.identityNo == target)
+          let nodeObj = workflow.requestedNodes.filter((node: any) => node.identityNo == target)
           let triggerObj = (workflow.requestedTrigger?.identityNo == source) ? workflow.requestedTrigger : null;
 
           if (nodeObj && nodeObj.length != 0) {
@@ -175,7 +175,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
           console.log('triggerObj : ', triggerObj);
 
 
-          let existingNodeInWorkflow = workflow.requestedNodes.filter((node) => node.identityNo == nodeObj.identityNo)
+          let existingNodeInWorkflow = workflow.requestedNodes.filter((node: any) => node.identityNo == nodeObj.identityNo)
           if (!existingNodeInWorkflow || existingNodeInWorkflow.length == 0) {
             console.log('nodeObj(target) does not exists in the workflow obj');
             return false;
@@ -194,8 +194,8 @@ export default function Workflow({ username, slug }: { username: string, slug: s
         } else return false;
       } else if (sourceRole == 'node') {
         if (targetRole == 'node' || targetRole == 'aiNode') {
-          let sourceNodeObj = workflow.requestedNodes.find((node) => node.identityNo == source)
-          let targetNodeObj = workflow.requestedNodes.find((node) => node.identityNo == target)
+          let sourceNodeObj = workflow.requestedNodes.find((node: any) => node.identityNo == source)
+          let targetNodeObj = workflow.requestedNodes.find((node: any) => node.identityNo == target)
 
           if (!sourceNodeObj) {
             console.log('Requested source node not found in the workflow obj');
@@ -217,8 +217,8 @@ export default function Workflow({ username, slug }: { username: string, slug: s
       } else if (sourceRole == 'aiNode') {
         if (targetRole == 'node' || targetRole == 'aiNode') {
           //by default i am talkign about right side connection of aiNode
-          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node) => node.identityNo == source)
-          const targetNodeWorkflow = workflow.requestedNodes?.find((node) => node.identityNo == target)
+          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node: any) => node.identityNo == source)
+          const targetNodeWorkflow = workflow.requestedNodes?.find((node: any) => node.identityNo == target)
 
           if (!sourceAINodeWorkflow) {
             console.log('sourceAINodeWorkflow not found in the workflow object');
@@ -237,8 +237,8 @@ export default function Workflow({ username, slug }: { username: string, slug: s
           targetNodeWorkflow.prerequisiteNodesIdentityNos.push(source)
           return true;
         } else if (targetRole == 'tool') {
-          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node) => node.identityNo == source)
-          const toolObjWorkflow = workflow.requestedTools?.find((tool) => tool.identityNo == target)
+          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node: any) => node.identityNo == source)
+          const toolObjWorkflow = workflow.requestedTools?.find((tool: any) => tool.identityNo == target)
 
           if (!sourceAINodeWorkflow) {
             console.log('sourceAINodeWorkflow not found in the workflow object');
@@ -257,8 +257,8 @@ export default function Workflow({ username, slug }: { username: string, slug: s
           toolObjWorkflow.aiNodeIdentityNo = source
           return true;
         } else if (targetRole == 'llm') {
-          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node) => node.identityNo == source)
-          const llmObjWorkflow = workflow.requestedLLMS?.find((llm) => llm.identityNo == target)
+          const sourceAINodeWorkflow = workflow.requestedNodes?.find((node: any) => node.identityNo == source)
+          const llmObjWorkflow = workflow.requestedLLMS?.find((llm: any) => llm.identityNo == target)
 
           if (!sourceAINodeWorkflow) {
             console.log('sourceAINodeWorkflow not found in the workflow object');
@@ -270,7 +270,7 @@ export default function Workflow({ username, slug }: { username: string, slug: s
             return false;
           }
 
-          const existingLLM = workflow.requestedLLMS.find((llm) => llm.aiNodeIdentityNo == source);
+          const existingLLM = workflow.requestedLLMS.find((llm: any) => llm.aiNodeIdentityNo == source);
           if (existingLLM) {
             console.log('One llm connection already exists with the aiNode, delete existing llm with that aiNode to connect another');
             return false;
