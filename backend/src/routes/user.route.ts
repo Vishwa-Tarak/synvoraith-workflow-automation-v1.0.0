@@ -3,7 +3,10 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 import { userDemoAccess, userSignin, userSignup } from "../controllers/user.controller.js";
 const userRouter = Router()
 
-userRouter.route("/demo")\n  .post(userDemoAccess)\n\nuserRouter.route("/signup")
+userRouter.route("/demo")
+  .post(userDemoAccess)
+
+userRouter.route("/signup")
   .post(userSignup)
 
 userRouter.route('/signin')
