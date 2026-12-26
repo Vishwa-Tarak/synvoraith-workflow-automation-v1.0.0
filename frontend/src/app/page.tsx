@@ -1,237 +1,49 @@
-'use client';
-import { axiosInstance } from "@/helpers/axios";
+import Link from "next/link";
 
-// import { useState, useCallback, useRef } from 'react';
-// import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, Background, Controls, Position, Handle } from '@xyflow/react';
-// import '@xyflow/react/dist/style.css';
+const capabilities = [
+  { number: "01", title: "Visual workflow builder", description: "Connect triggers and actions on a flexible canvas with drag-and-drop workflow design.", tone: "blue" },
+  { number: "02", title: "AI agent nodes", description: "Add AI-powered steps and connect them with the rest of your automation.", tone: "orange" },
+  { number: "03", title: "Tools and integrations", description: "Bring tools, language models, and credentials into one workflow workspace.", tone: "teal" },
+];
 
-// const initialNodes = [
-//   { id: '1', type: 'WebHookNode', position: { x: 250, y: 25 }, data: { label: 'Webhook Trigger' } },
-//   { id: '2', type: 'AINode', position: { x: 100, y: 125 }, data: { label: 'AI Agent', prompt: 'Generate a response' } },
-// ];
-
-// function WebHookNode({ data }) {
-//   return (
-//     <div style={{
-//       padding: '10px',
-//       border: '2px solid #4CAF50',
-//       borderRadius: '5px',
-//       background: '#E8F5E9',
-//       textAlign: 'center',
-//       minWidth: '120px',
-//     }}>
-//       <Handle type="target" id="target" position={Position.Left} style={{ background: '#4CAF50' }} />
-//       <strong>{data.label}</strong>
-//       <p style={{ fontSize: '12px', color: '#555' }}>Webhook Node</p>
-//       <Handle type="source" id="source" position={Position.Right} style={{ background: '#4CAF50' }} />
-//     </div>
-//   )
-// }
-
-// function AINode({ data }) {
-//   return (
-//     <div style={{
-//       padding: '10px',
-//       border: '2px solid #2196F3',
-//       borderRadius: '5px',
-//       background: '#E3F2FD',
-//       textAlign: 'center',
-//       minWidth: '120px',
-//     }}>
-//       <Handle type="target" id="target" position={Position.Left} style={{ background: '#4CAF50' }} />
-//       <strong>{data.label}</strong>
-//       <p style={{ fontSize: '12px', color: '#555' }}>AI Node</p>
-//       <p>Prompt: {data.prompt || 'Not set'}</p>
-//       <Handle type="source" id="source" position={Position.Right} style={{ background: '#4CAF50' }} />
-//     </div>
-//   )
-// }
-
-// const nodeTypes = {
-//   AINode,
-//   WebHookNode
-// }
-
-// const initialEdges = [{ id: 'e1-2', source: '1', target: '2' }];
-// export default function Home() {
-//   const [nodes, setNodes] = useState(initialNodes);
-//   const [edges, setEdges] = useState(initialEdges);
-//   const [cnt,setCnt]=useState(4)
-//   const reactFlowWrapper = useRef(null); 
-//   const [reactFlowInstance, setReactFlowInstance] = useState(null); 
-//   console.log('nodes initially : ', nodes);
-//   console.log('edges initially : ', edges);
-
-//   const onNodesChange = useCallback(
-//     (changes) => {
-//       setNodes((nds) => applyNodeChanges(changes, nds))
-
-//       setTimeout(() => {
-//         console.log('nodes : ', nodes)
-//       }, 2000)
-//     },
-//     []
-//   );
-
-//   const onEdgesChange = useCallback(
-//     (changes) => {
-//       setEdges((eds) => applyEdgeChanges(changes, eds))
-
-//       setTimeout(() => {
-//         console.log('edges : ', edges)
-//       }, 2000)
-//     },
-//     []
-//   );
-
-//   const onConnect = useCallback(
-//     (params) => {
-//       const {source,target}=params
-//       console.log('inside onConnect params : ', params)
-//       const edge={
-//         id:Math.random().toString(),
-//         source,
-//         target,
-//         type: 'default'
-//       }
-//       setEdges((eds)=>[...eds,edge])
-//     },
-//     []
-//   );
-
-//   function addEdge() {
-//     const newEdges = [...edges, { id: 'some_id', source: '2', target: '1' }]
-//     setEdges(newEdges)
-//     console.log('newEdges : ', newEdges);
-
-//   }
-
-
-
-
-
-//   const onDragStart = useCallback((event) => {
-//     console.log('Dragging started! Node type: WebHookNode'); // Log to confirm dragging
-//     event.dataTransfer.setData('application/reactflow', 'AINode'); // Store node type
-//     event.dataTransfer.effectAllowed = 'move'; // Allow moving
-//   }, []);
-
-//   // Handle drag over (runs while dragging over canvas)
-//   const onDragOver = useCallback((event) => {
-//     console.log('Dragging over canvas'); // Log to see it fire repeatedly
-//     event.preventDefault(); // Allow dropping
-//     event.dataTransfer.dropEffect = 'move';
-//   }, []);
-
-//   // Handle drop (runs when you release)
-//   const onDrop = useCallback(
-//     (event) => {
-//       console.log('inside onDrop');
-
-//       event.preventDefault();
-//       if (!reactFlowInstance || !reactFlowWrapper.current) return;
-
-//       // Get node type from drag
-//       const nodeType = event.dataTransfer.getData('application/reactflow');
-//       console.log('nodeType : ', nodeType);
-
-//       // if (nodeType !== 'WebHookNode') return; // Safety check
-//       console.log('Dropped! Creating node: WebHookNode');
-
-//       // Get canvas position
-//       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-//       // Convert mouse to canvas coordinates
-//       const position = reactFlowInstance.screenToFlowPosition({
-//         x: event.clientX - reactFlowBounds.left,
-//         y: event.clientY - reactFlowBounds.top,
-//       });
-
-//       // Create new node
-//       const newNode = {
-//         id: Math.random().toString(),
-//         type: nodeType,
-//         position,
-//         data: { label: 'Hey there', prompt: 'Some prompt' },
-//       };
-
-//       setCnt(cnt+1)
-
-//       // Add to nodes
-//       setNodes((nds) => {
-//         console.log('New nodes:', [...nds, newNode]);
-//         return [...nds, newNode];
-//       });
-//     }
-//     ,
-//     [reactFlowInstance]
-//   );
-
-//   const onInit = useCallback((instance) => {
-//     console.log('React Flow initialized!');
-//     setReactFlowInstance(instance); // Store the instance
-//   }, []);
-
-//   return (
-
-//     <div style={{ width: '100vw', height: '100vh' }}>
-//       <div
-//         style={{
-//           width: '200px',
-//           background: '#f0f0f0',
-//           padding: '10px',
-//           borderRight: '1px solid #ccc',
-//         }}
-//       >
-//         <h3>Add Nodes</h3>
-//         <div
-//           draggable
-//           onDragStart={onDragStart}
-//           style={{
-//             padding: '10px',
-//             margin: '5px',
-//             background: '#4CAF50',
-//             color: 'white',
-//             textAlign: 'center',
-//             cursor: 'grab',
-//           }}
-//         >
-//           Webhook Node
-//         </div>
-//       </div>
-//       <div ref={reactFlowWrapper} style={{ width: '100%', height: '100%' }}>
-//         <ReactFlow
-//           onInit={onInit}
-//           nodes={nodes}
-//           edges={edges}
-//           onNodesChange={onNodesChange}
-//           onEdgesChange={onEdgesChange}
-//           onConnect={onConnect}
-//           nodeTypes={nodeTypes}
-//           onDragOver={onDragOver}
-//           onDrop={onDrop}
-//           fitView
-//         >
-//           <Background />
-//           <Controls />
-//         </ReactFlow>
-//       </div>
-//     </div>
-//   );
-// }
-
-export default function HomePage(){
-  async function createWorkflow(){
-    try{
-      const {data:response}=await axiosInstance.post('/api/v1/workflow')
-      console.log("response : ",response)
-    }catch(err){
-      console.log("failedt o create the workflow : ",err)
-    }
-  }
+export default function HomePage() {
   return (
-    <>
-      <p>Hello world</p>
-      <button onClick={createWorkflow}>Create workflow</button>
-    </>
-  )
+    <main className="site-shell">
+      <header className="topbar">
+        <Link className="brand" href="/" aria-label="Synvoraith home"><span className="brand-mark">S</span><span>synvoraith<span className="brand-muted">.ai</span></span></Link>
+        <nav className="topnav" aria-label="Main navigation">
+          <a href="#capabilities">Platform</a><Link href="/signin">Sign in</Link><Link className="nav-cta" href="/signup">Get started <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </header>
+      <section className="hero-section">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-dot" /> WORKFLOW AUTOMATION PLATFORM</div>
+          <h1>Build workflows.<br /><span>Connect intelligence.</span></h1>
+          <p className="hero-description">Design visual automations with triggers, actions, AI agents, language models, and tools — all in one workspace.</p>
+          <div className="hero-actions"><Link className="primary-button" href="/signup">Create your workspace <span aria-hidden="true">→</span></Link><Link className="secondary-button" href="/signin">I already have an account</Link></div>
+          <div className="hero-footnote"><span className="status-dot" /> Visual automation, built around your workflow.</div>
+        </div>
+        <div className="preview-wrap" aria-label="Illustration of a connected workflow">
+          <div className="preview-topline"><span className="window-dots"><i /><i /><i /></span><span>WORKFLOW CANVAS</span><span className="preview-live">● EDITOR</span></div>
+          <div className="workflow-preview">
+            <div className="preview-grid" />
+            <div className="preview-node trigger-node"><span className="node-icon">↗</span><div><b>Trigger</b><small>Webhook event</small></div><span className="node-port" /></div>
+            <div className="preview-connector connector-one" />
+            <div className="preview-node ai-node"><span className="node-icon">✳</span><div><b>AI Agent</b><small>Process input</small></div><span className="node-port" /></div>
+            <div className="preview-connector connector-two" />
+            <div className="preview-node action-node"><span className="node-icon">⌘</span><div><b>Action</b><small>Send a response</small></div></div>
+            <div className="preview-caption"><span>01</span> TRIGGER <span className="caption-line" /><span>02</span> AI PROCESSING <span className="caption-line" /><span>03</span> ACTION</div>
+          </div>
+          <div className="preview-bottom"><span>Drag · Connect · Automate</span><span>Synvoraith Workflow</span></div>
+        </div>
+      </section>
+      <section className="capabilities-section" id="capabilities">
+        <div className="section-heading"><div><div className="eyebrow">THE WORKSPACE</div><h2>Everything connected.</h2></div><p>Start with a trigger, build your logic, and connect the tools that move work forward.</p></div>
+        <div className="capability-grid">
+          {capabilities.map((item) => <article className={"capability-card " + item.tone} key={item.number}><div className="capability-number">{item.number}</div><div className="capability-arrow" aria-hidden="true">↗</div><h3>{item.title}</h3><p>{item.description}</p></article>)}
+        </div>
+      </section>
+      <footer className="site-footer"><Link className="brand footer-brand" href="/"><span className="brand-mark">S</span><span>synvoraith<span className="brand-muted">.ai</span></span></Link><span>Workflow automation, made visual.</span><span>© {new Date().getFullYear()} Synvoraith AI</span></footer>
+    </main>
+  );
 }
