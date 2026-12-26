@@ -34,7 +34,9 @@ export async function userSignup(req: Request, res: Response) {
 
       return res
         .cookie("accessToken", accessToken, {
-            httpOnly: true, 
+            httpOnly: true,
+            sameSite: "none",
+            secure: true
         })
         .status(201).json(
             new ApiResponse(true, "User signup successfully", { username: user.username })
