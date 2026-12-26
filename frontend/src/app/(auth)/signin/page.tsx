@@ -1,30 +1,44 @@
-"use client"
-
+"use client";
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import { axiosInstance } from "@/helpers/axios";
-import { useState } from "react";
 
-export default function signinPage(){
-    const [identifier,setIdentifier]=useState("")
-    const [password,setPassword]=useState("")
-    
-    async function handleSignin(){
-        try {
-            const {data:response}=await axiosInstance.post('/api/v1/user/signin',{
-                identifier,
-                password
-            })
-            console.log('response : ',response);
-            
-        } catch (error) {
-            console.log('failed to signin');
-        }
-    }
+export default function SigninPage() {
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    return (
-        <>
-            <input type="text" value={identifier} onChange={(e)=>setIdentifier(e.target.value)} />
-            <input type="text" value={password} onChange={(e)=>setPassword(e.target.value)} />
-            <button onClick={handleSignin}>Sign in</button>
-        </>
-    )
+  async function handleSignin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true); setMessage(""); setIsError(false);
+    try {
+      const { data } = await axiosInstance.post("/api/v1/user/signin", { identifier, password });
+      setMessage(data?.message || "Signed in successfully. You can now open your workspace.");
+    } catch (error: any) {
+      setIsError(true);
+      setMessage(error?.response?.data?.message || "Unable to sign in. Check your details and try again.");
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <main className="auth-shell">
+      <aside className="auth-aside">
+        <Link className="brand" href="/"><span className="brand-mark">S</span><span>synvoraith<span className="brand-muted">.ai</span></span></Link>
+        <div className="auth-aside-copy"><div className="eyebrow">YOUR AUTOMATION WORKSPACE</div><h1>Make every workflow count.</h1><p>Bring triggers, actions, AI agents, and tools together in one visual workspace.</p></div>
+        <div className="auth-aside-foot">SYNVORAITH WORKFLOW AUTOMATION</div>
+      </aside>
+      <section className="auth-main"><div className="auth-card">
+        <div className="eyebrow">WELCOME BACK</div><h2>Sign in</h2><p className="auth-subtitle">Enter your account details to continue to your workspace.</p>
+        <form className="auth-form" onSubmit={handleSignin}>
+          <label className="form-field">Username or email<input autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} placeholder="Enter username or email" required /></label>
+          <label className="form-field">Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required /></label>
+          {message && <div className={"auth-message " + (isError ? "error" : "")} role="status">{message}</div>}
+          <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in to workspace →"}</button>
+        </form>
+        <p className="auth-switch">New to Synvoraith? <Link href="/signup">Create an account</Link></p><p className="auth-switch"><Link href="/">← Back to home</Link></p>
+      </div></section>
+    </main>
+  );
 }
