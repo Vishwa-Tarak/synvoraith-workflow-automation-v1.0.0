@@ -1,0 +1,14 @@
+import { Router } from "express";
+import authMiddleware from "../middlewares/authMiddleware.js";
+import { chatWithAgent, createAgent, getAgent, listAgentConversations, listAgents, updateAgent } from "../controllers/agent.controller.js";
+
+const agentRouter = Router();
+agentRouter.use(authMiddleware);
+agentRouter.get("/", listAgents);
+agentRouter.post("/", createAgent);
+agentRouter.get("/:id", getAgent);
+agentRouter.put("/:id", updateAgent);
+agentRouter.get("/:id/conversations", listAgentConversations);
+agentRouter.post("/:id/chat", chatWithAgent);
+
+export default agentRouter;
