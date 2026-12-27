@@ -20,7 +20,7 @@ export default function HomePage() {
           <div className="eyebrow"><span className="eyebrow-dot" /> WORKFLOW AUTOMATION PLATFORM</div>
           <h1>Build workflows.<br /><span>Connect intelligence.</span></h1>
           <p className="hero-description">Design visual automations with triggers, actions, AI agents, language models, and tools — all in one workspace.</p>
-          <div className="hero-actions"><Link className="primary-button" href="/signup">Create your workspace <span aria-hidden="true">→</span></Link><Link className="secondary-button" href="/signin">I already have an account</Link></div>
+          <div className="hero-actions"><Link className="primary-button" href="/demo">Try demo — no sign in <span aria-hidden="true">→</span></Link><Link className="secondary-button" href="/signup">Create your workspace</Link><Link className="secondary-button" href="/signin">I already have an account</Link></div>
           <div className="hero-footnote"><span className="status-dot" /> Visual automation, built around your workflow.</div>
         </div>
         <div className="preview-wrap" aria-label="Illustration of a connected workflow">
