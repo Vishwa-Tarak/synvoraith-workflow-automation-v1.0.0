@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     rootDir: backend
-    buildCommand: bun install --frozen-lockfile
+    buildCommand: bun install
     startCommand: bun run start
     healthCheckPath: /health
     autoDeploy: true
