@@ -23,14 +23,14 @@ const allowedOrigins = new Set([
   productionFrontendOrigin,
   ...(process.env.FRONTEND_URL || "")
     .split(",")
-    .map((origin) => origin.trim().replace(/\\/+$/, ""))
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
 ]);
 
 app.use(cors({
   origin: (origin, callback) => {
     // Permit server-to-server requests and explicitly configured frontend origins.
-    const normalizedOrigin = origin?.replace(/\\/+$/, "");
+    const normalizedOrigin = origin?.replace(/\/+$/, "");
     if (!origin || allowedOrigins.has(normalizedOrigin || "")) {
       callback(null, true);
       return;
