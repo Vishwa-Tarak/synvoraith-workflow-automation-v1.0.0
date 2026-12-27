@@ -81,7 +81,8 @@ export async function userSignin(req: Request, res: Response) {
 
         const accessToken=generateAccessToken({
             _id:user._id,
-            username:user.username
+            username:user.username,
+            isDemo: Boolean(user.isDemo)
         })
 
         return res
@@ -120,15 +121,18 @@ export async function userDemoAccess(_req: Request, res: Response) {
     }
 
     let user = await User.findOne({ username });
+    if (user && (!user.isDemo || user.email.toLowerCase() !== email.toLowerCase())) {
+      return res.status(409).json(new ApiResponse(false, "Configured demo username is already assigned to a non-demo account."));
+    }
     if (!user) {
       const emailOwner = await User.findOne({ email });
       if (emailOwner) {
         return res.status(409).json(new ApiResponse(false, "Demo email is already assigned to another account."));
       }
-      user = await User.create({ username, email, password });
+      user = await User.create({ username, email, password, isDemo: true });
     }
 
-    const accessToken = generateAccessToken({ _id: user._id, username: user.username });
+    const accessToken = generateAccessToken({ _id: user._id, username: user.username, isDemo: true });
     return res
       .cookie("accessToken", accessToken, {
         httpOnly: true,
