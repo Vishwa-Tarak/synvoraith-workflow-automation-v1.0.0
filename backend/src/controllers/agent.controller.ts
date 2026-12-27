@@ -4,6 +4,12 @@ import ApiResponse from "../lib/ApiResponse.js";
 import { Agent, AgentConversation } from "../models/agent.model.js";
 
 const getOwnerId = (req: Request) => String((req as any).user?._id || "");
+const isDemoUser = (req: Request) => Boolean((req as any).user?.isDemo);
+const rejectDemoMutation = (req: Request, res: Response) => {
+  if (!isDemoUser(req)) return false;
+  res.status(403).json(new ApiResponse(false, "Demo access is read-only. Create an account to save your own agents."));
+  return true;
+};
 
 const makeSlug = (name: string) => name.toLowerCase().trim()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "agent";
@@ -21,6 +27,7 @@ export async function listAgents(req: Request, res: Response) {
 }
 
 export async function createAgent(req: Request, res: Response) {
+  if (rejectDemoMutation(req, res)) return;
   try {
     const owner = getOwnerId(req);
     const { name, description = "", systemPrompt, capability = "chat", model = "gpt-4o-mini", skills = [], iconUrl = "" } = req.body || {};
@@ -54,6 +61,7 @@ export async function getAgent(req: Request, res: Response) {
 }
 
 export async function updateAgent(req: Request, res: Response) {
+  if (rejectDemoMutation(req, res)) return;
   try {
     const owner = getOwnerId(req);
     const { id } = req.params;
