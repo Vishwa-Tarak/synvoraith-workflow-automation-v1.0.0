@@ -16,6 +16,11 @@ const userSchema = new Schema({
   password:{
     type:String,
     required:true,
+  },
+  isDemo: {
+    type: Boolean,
+    default: false,
+    index: true
   }
 },{
   timestamps:true
@@ -39,4 +44,4 @@ userSchema.pre("save", async function (next) {
 
 const User = mongoose.model("User",userSchema);
 
-export default User;  
+export default User;
