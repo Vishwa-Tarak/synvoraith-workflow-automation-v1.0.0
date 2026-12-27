@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { axiosInstance } from "@/helpers/axios";
 
 type Agent = { _id: string; name: string; description?: string; systemPrompt?: string; model?: string; capability?: string; skills?: string[] };
@@ -46,7 +46,7 @@ export default function AgentChatPage() {
     }
   }
 
-  async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = input.trim();
     if (!message || sending) return;
