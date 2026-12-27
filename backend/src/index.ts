@@ -12,6 +12,7 @@ import actionRouter from "./routes/action.route.js";
 import toolsRouter from "./routes/tool.route.js";
 import cors from "cors";
 import executionInstanceRouter from "./routes/execution.route.js";
+import agentRouter from "./routes/agent.route.js";
 
 const app = express();
 app.use(express.json());
@@ -57,6 +58,7 @@ app.use("/api/v1/trigger", triggerRouter);
 app.use("/api/v1/action", actionRouter);
 app.use("/api/v1/tool", toolsRouter);
 app.use("/api/v1/execution", executionInstanceRouter);
+app.use("/api/v1/agents", agentRouter);
 
 startServer(app);
 
