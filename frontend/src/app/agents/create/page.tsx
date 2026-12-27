@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import ReactFlow, { Background, Controls, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -27,7 +27,7 @@ export default function CreateAgentPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function createAgent(event: React.FormEvent<HTMLFormElement>) {
+  async function createAgent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setError("");
     try {
