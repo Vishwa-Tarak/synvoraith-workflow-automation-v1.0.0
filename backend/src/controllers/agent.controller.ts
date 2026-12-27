@@ -126,3 +126,19 @@ export async function listAgentConversations(req: Request, res: Response) {
     return res.status(500).json(new ApiResponse(false, "Unable to load conversation history."));
   }
 }
+
+
+export async function getAgentConversation(req: Request, res: Response) {
+  try {
+    const owner = getOwnerId(req);
+    const { id, conversationId } = req.params;
+    const agent = await Agent.findOne({ _id: id, owner }).select("_id");
+    if (!agent) return res.status(404).json(new ApiResponse(false, "Agent not found."));
+    const conversation = await AgentConversation.findOne({ _id: conversationId, agent: agent._id, owner }).lean();
+    if (!conversation) return res.status(404).json(new ApiResponse(false, "Conversation not found."));
+    return res.status(200).json(new ApiResponse(true, "Conversation loaded", conversation));
+  } catch (error) {
+    console.error("getAgentConversation:", error);
+    return res.status(500).json(new ApiResponse(false, "Unable to load conversation."));
+  }
+}
