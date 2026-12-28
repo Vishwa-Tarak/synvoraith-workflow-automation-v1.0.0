@@ -21,6 +21,9 @@ jobs:
       - name: Build backend entrypoint
         working-directory: backend
         run: bun build src/index.ts --target=bun --outdir=/tmp/synvoraith-backend-build
+      - name: Typecheck backend
+        working-directory: backend
+        run: bunx tsc --noEmit
 
   frontend:
     name: Frontend production build
