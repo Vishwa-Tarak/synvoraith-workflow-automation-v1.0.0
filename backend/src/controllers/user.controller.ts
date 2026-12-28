@@ -3,6 +3,7 @@ import { response, type Request, type Response } from "express";
 import ApiResponse from "../lib/ApiResponse.js";
 import generateAccessToken  from "../helpers/token.js";
 import User from "../models/user.model.js";
+import { Agent } from "../models/agent.model.js";
 
 export async function userSignup(req: Request, res: Response) {
     try {
@@ -130,6 +131,23 @@ export async function userDemoAccess(_req: Request, res: Response) {
         return res.status(409).json(new ApiResponse(false, "Demo email is already assigned to another account."));
       }
       user = await User.create({ username, email, password, isDemo: true });
+    }
+
+    // Keep the guest workspace useful on first entry without requiring sign-up.
+    const existingDemoAgent = await Agent.findOne({ owner: user._id }).select("_id");
+    if (!existingDemoAgent) {
+      await Agent.create({
+        owner: user._id,
+        name: "Synvoraith Demo Assistant",
+        slug: "synvoraith-demo-assistant",
+        description: "Explore how a task-focused AI assistant can support research, planning, and workflow automation.",
+        systemPrompt: "You are the Synvoraith AI demo assistant. Demonstrate practical AI assistance for business workflows, research, planning, and automation. Be clear that this is a demo: do not claim to connect to real services, access private accounts, execute workflows, or perform actions. When asked to perform an external action, explain the steps or provide a safe example instead.",
+        capability: "chat",
+        model: "gpt-4o-mini",
+        skills: ["Business assistance", "Research", "Workflow planning"],
+        visibility: "private",
+        theme: "cosmic",
+      });
     }
 
     const accessToken = generateAccessToken({ _id: user._id, username: user.username, isDemo: true });
