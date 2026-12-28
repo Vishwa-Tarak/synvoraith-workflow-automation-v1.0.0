@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: synvoraith-ai-agents-preview-api
+    runtime: node
+    region: singapore
+    plan: free
+    branch: feature/ai-agents-hub-integration
+    rootDir: backend
+    buildCommand: bun install
+    startCommand: bun run start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://deploy-preview-1--synvoraith-workflow-automation-v1-0-0.netlify.app
+      - key: DEMO_ACCESS_ENABLED
+        value: "true"
+      - key: DEMO_USERNAME
+        sync: false
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
