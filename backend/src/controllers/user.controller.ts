@@ -1,5 +1,5 @@
 
-import type { Request, type Response } from "express";
+import type { Request, Response } from "express";
 import ApiResponse from "../lib/ApiResponse.js";
 import generateAccessToken  from "../helpers/token.js";
 import User from "../models/user.model.js";
