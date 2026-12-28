@@ -94,7 +94,7 @@ export async function chatWithAgent(req: Request, res: Response) {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) return res.status(503).json(new ApiResponse(false, "AI chat is not configured yet. Add an OPENAI_API_KEY to the backend environment before using chat."));
     if (isDemoUser(req)) {
-      const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\\/+$/, "");
+      const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
       const response = await fetch(baseUrl + "/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
