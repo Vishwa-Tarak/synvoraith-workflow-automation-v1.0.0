@@ -178,6 +178,11 @@ export async function executeWebhookTrigger(req: Request, res: Response) {
                 new ApiResponse(false, `User not found with given username`)
             )
         }
+        if (user.isDemo) {
+            return res.status(403).json(
+                new ApiResponse(false, "Public webhook execution is disabled for demo workspaces.")
+            );
+        }
 
         const workflow = await Workflow.findOne({
             owner: user._id,
@@ -391,6 +396,9 @@ export async function telegramWebhook(req: Request, res: Response) {
             return res.status(404).json({
                 message: 'User not found with provided username in params'
             })
+        }
+        if (user.isDemo) {
+            return res.status(403).json({ message: "Telegram execution is disabled for demo workspaces." });
         }
         
         const userId: mongoose.Types.ObjectId = user._id as mongoose.Types.ObjectId
