@@ -74,7 +74,7 @@ export async function userSignin(req: Request, res: Response) {
           )
         }
 
-        if(!await user.comparePassword(password)){
+        if (!await (user as typeof user & { comparePassword: (candidatePassword: string) => Promise<boolean> }).comparePassword(password)) {
           return res.status(401).json(
             new ApiResponse(false,"Incorrect password")
           )
