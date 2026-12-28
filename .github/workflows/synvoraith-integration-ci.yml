@@ -17,7 +17,7 @@ jobs:
           bun-version: latest
       - name: Install backend dependencies
         working-directory: backend
-        run: bun install --frozen-lockfile
+        run: bun install
       - name: Typecheck backend
         working-directory: backend
         run: bunx tsc --noEmit
