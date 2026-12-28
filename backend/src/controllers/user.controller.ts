@@ -134,7 +134,7 @@ export async function userDemoAccess(_req: Request, res: Response) {
     }
 
     // Keep the guest workspace useful on first entry without requiring sign-up.
-    const existingDemoAgent = await Agent.findOne({ owner: user._id }).select("_id");
+    const existingDemoAgent = await Agent.findOne({ owner: user._id, slug: "synvoraith-demo-assistant" }).select("_id");
     if (!existingDemoAgent) {
       await Agent.create({
         owner: user._id,
