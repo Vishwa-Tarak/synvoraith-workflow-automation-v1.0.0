@@ -28,5 +28,5 @@ const conversationSchema = new Schema({
   }],
 }, { timestamps: true });
 
-export const Agent = mongoose.models.Agent || mongoose.model("Agent", agentSchema);
-export const AgentConversation = mongoose.models.AgentConversation || mongoose.model("AgentConversation", conversationSchema);
+export const Agent = (mongoose.models.Agent as mongoose.Model<any>) || mongoose.model<any>("Agent", agentSchema);
+export const AgentConversation = (mongoose.models.AgentConversation as mongoose.Model<any>) || mongoose.model<any>("AgentConversation", conversationSchema);
