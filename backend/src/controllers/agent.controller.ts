@@ -123,6 +123,7 @@ export async function chatWithAgent(req: Request, res: Response) {
 
 export async function listAgentConversations(req: Request, res: Response) {
   try {
+    if (isDemoUser(req)) return res.status(200).json(new ApiResponse(true, "Demo sessions do not expose shared conversation history", []));
     const owner = getOwnerId(req);
     const { id } = req.params;
     const agent = await Agent.findOne({ _id: id, owner }).select("_id");
@@ -135,9 +136,9 @@ export async function listAgentConversations(req: Request, res: Response) {
   }
 }
 
-
 export async function getAgentConversation(req: Request, res: Response) {
   try {
+    if (isDemoUser(req)) return res.status(404).json(new ApiResponse(false, "Conversation history is unavailable in demo mode."));
     const owner = getOwnerId(req);
     const { id, conversationId } = req.params;
     const agent = await Agent.findOne({ _id: id, owner }).select("_id");
