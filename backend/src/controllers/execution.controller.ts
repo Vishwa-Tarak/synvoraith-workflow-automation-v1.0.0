@@ -393,7 +393,7 @@ export async function telegramWebhook(req: Request, res: Response) {
             })
         }
         
-        const userId:mongoose.Schema.Types.ObjectId = user._id
+        const userId: mongoose.Types.ObjectId = user._id as mongoose.Types.ObjectId
 
         let credential = await Credential.aggregate([
             {
