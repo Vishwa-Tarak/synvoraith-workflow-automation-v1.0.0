@@ -282,7 +282,7 @@ export async function updateWorkflow(req: Request, res: Response) {
         if (prerequisiteNodesIdentityNos.includes(requestedTrigger.identityNo)) {
           triggerId = requestedTrigger.triggerId
           prerequisiteNodesIdentityNos = prerequisiteNodesIdentityNos.filter(
-            (id) => id !== requestedTrigger.identityNo
+            (id: string) => id !== requestedTrigger.identityNo
           );
         }
         //going to all the IdentityNos
