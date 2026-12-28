@@ -93,6 +93,26 @@ export async function chatWithAgent(req: Request, res: Response) {
     if (agent.capability !== "chat") return res.status(400).json(new ApiResponse(false, "This agent is configured for media generation; chat is not enabled."));
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) return res.status(503).json(new ApiResponse(false, "AI chat is not configured yet. Add an OPENAI_API_KEY to the backend environment before using chat."));
+    if (isDemoUser(req)) {
+      const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\\/+$/, "");
+      const response = await fetch(baseUrl + "/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({ model: agent.model || process.env.OPENAI_MODEL || "gpt-4o-mini", messages: [{ role: "system", content: agent.systemPrompt }, { role: "user", content: message }], temperature: 0.7 }),
+      });
+      const payload: any = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error("AI provider error:", response.status, payload?.error?.message || "unknown");
+        return res.status(502).json(new ApiResponse(false, payload?.error?.message || "The AI provider request failed."));
+      }
+      const answer = payload?.choices?.[0]?.message?.content;
+      if (typeof answer !== "string" || !answer.trim()) return res.status(502).json(new ApiResponse(false, "The AI provider returned an empty response."));
+      return res.status(200).json(new ApiResponse(true, "Demo reply generated", {
+        conversationId: null,
+        message: answer,
+        messages: [{ role: "user", content: message }, { role: "assistant", content: answer }],
+      }));
+    }
     let conversation = req.body?.conversationId && mongoose.isValidObjectId(req.body.conversationId)
       ? await AgentConversation.findOne({ _id: req.body.conversationId, agent: agent._id, owner })
       : null;
