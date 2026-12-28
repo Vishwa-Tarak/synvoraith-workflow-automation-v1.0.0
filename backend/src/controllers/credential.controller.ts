@@ -28,9 +28,10 @@ export async function getAllAvailaibleCredentialForms(req:Request,res:Response){
  */
 
 export async function getAllCredentialsOfUser(req:Request,res:Response){  
-  console.log('inside getAllCredentialsOfUser');
-  
   try {
+    if ((req as any).user?.isDemo) {
+      return res.status(200).json(new ApiResponse(true, "Demo credentials loaded", []));
+    }
     const {_id}=req.user;
     const userId=new mongoose.Types.ObjectId(_id)
     
