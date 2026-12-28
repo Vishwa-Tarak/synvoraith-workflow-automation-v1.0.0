@@ -286,7 +286,7 @@ export async function executeWebhookTrigger(req: Request, res: Response) {
     }
 }
 
-async function startNewTelegramConversation(userId:mongoose.Schema.Types.ObjectId,data:any,redis:any,chat_id:string) {
+async function startNewTelegramConversation(userId: mongoose.Types.ObjectId,data:any,redis:any,chat_id:string) {
     const allTriggers = await Trigger.aggregate([
         {
             $match: {
