@@ -18,7 +18,9 @@ export async function listAgents(req: Request, res: Response) {
   try {
     const owner = getOwnerId(req);
     if (!mongoose.isValidObjectId(owner)) return res.status(401).json(new ApiResponse(false, "Please sign in again."));
-    const agents = await Agent.find({ owner }).sort({ updatedAt: -1 }).lean();
+    const ownerFilter: Record<string, unknown> = { owner };
+    if (isDemoUser(req)) ownerFilter.slug = "synvoraith-demo-assistant";
+    const agents = await Agent.find(ownerFilter).sort({ updatedAt: -1 }).lean();
     return res.status(200).json(new ApiResponse(true, "Agents loaded", agents));
   } catch (error) {
     console.error("listAgents:", error);
@@ -51,7 +53,9 @@ export async function getAgent(req: Request, res: Response) {
     const owner = getOwnerId(req);
     const { id } = req.params;
     if (!mongoose.isValidObjectId(owner)) return res.status(401).json(new ApiResponse(false, "Please sign in again."));
-    const agent = await Agent.findOne({ _id: id, owner }).lean();
+    const agentFilter: Record<string, unknown> = { _id: id, owner };
+    if (isDemoUser(req)) agentFilter.slug = "synvoraith-demo-assistant";
+    const agent = await Agent.findOne(agentFilter).lean();
     if (!agent) return res.status(404).json(new ApiResponse(false, "Agent not found."));
     return res.status(200).json(new ApiResponse(true, "Agent loaded", agent));
   } catch (error) {
@@ -88,7 +92,9 @@ export async function chatWithAgent(req: Request, res: Response) {
     const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
     if (!mongoose.isValidObjectId(owner)) return res.status(401).json(new ApiResponse(false, "Please sign in again."));
     if (!message || message.length > 12000) return res.status(400).json(new ApiResponse(false, "Enter a message (maximum 12,000 characters)."));
-    const agent = await Agent.findOne({ _id: id, owner });
+    const agentFilter: Record<string, unknown> = { _id: id, owner };
+    if (isDemoUser(req)) agentFilter.slug = "synvoraith-demo-assistant";
+    const agent = await Agent.findOne(agentFilter);
     if (!agent) return res.status(404).json(new ApiResponse(false, "Agent not found."));
     if (agent.capability !== "chat") return res.status(400).json(new ApiResponse(false, "This agent is configured for media generation; chat is not enabled."));
     const apiKey = process.env.OPENAI_API_KEY;
