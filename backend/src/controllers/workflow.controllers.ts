@@ -18,6 +18,9 @@ import { LLM } from "../models/llm.model.js";
  */
 export async function getAllWorkflowsOfUser(req: Request, res: Response) {
   try {
+    if ((req as any).user?.isDemo) {
+      return res.status(200).json(new ApiResponse(true, "Demo workflows loaded", []));
+    }
     const { _id } = req.user;
     const userId = new mongoose.Types.ObjectId(_id)
 
@@ -282,7 +285,7 @@ export async function updateWorkflow(req: Request, res: Response) {
         if (prerequisiteNodesIdentityNos.includes(requestedTrigger.identityNo)) {
           triggerId = requestedTrigger.triggerId
           prerequisiteNodesIdentityNos = prerequisiteNodesIdentityNos.filter(
-            (id) => id !== requestedTrigger.identityNo
+            (id: string) => id !== requestedTrigger.identityNo
           );
         }
         //going to all the IdentityNos

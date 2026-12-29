@@ -1,4 +1,4 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { TriggerAction } from "../models/trigger.model.js";
 import ApiResponse from "../lib/ApiResponse.js";
 

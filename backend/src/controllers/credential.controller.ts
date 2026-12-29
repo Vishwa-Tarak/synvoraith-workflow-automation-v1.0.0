@@ -28,9 +28,10 @@ export async function getAllAvailaibleCredentialForms(req:Request,res:Response){
  */
 
 export async function getAllCredentialsOfUser(req:Request,res:Response){  
-  console.log('inside getAllCredentialsOfUser');
-  
   try {
+    if ((req as any).user?.isDemo) {
+      return res.status(200).json(new ApiResponse(true, "Demo credentials loaded", []));
+    }
     const {_id}=req.user;
     const userId=new mongoose.Types.ObjectId(_id)
     
@@ -107,11 +108,11 @@ export async function createCredential(req:Request,res:Response){
     }
     const requiredFields=credentialForm.requiredFields
 
-    for(let i=0;i<requiredFields.length;i++){
-      if(typeof data[requiredFields[i]]!=='string' || !data[requiredFields[i]]){
+    for (const field of requiredFields) {
+      if (typeof data[field] !== "string" || !data[field]) {
         return res.status(400).json(
-          new ApiResponse(false,`Invalid/Insufficient data provided, ${requiredFields[i]} not found`)
-        )
+          new ApiResponse(false, `Invalid/Insufficient data provided, ${field} not found`)
+        );
       }
     }
     const credential = await Credential.create({
@@ -180,17 +181,14 @@ export async function updateCredential(req:Request,res:Response){
         )
       }
       const requiredFields=credentialForm.requiredFields
-      const obj={
-
-      }
-      for(let i=0;i<requiredFields.length;i++){
-        if(!data[requiredFields[i]] || typeof data[requiredFields[i]] !=='string'){
+      const obj: Record<string, string> = {};
+      for (const field of requiredFields) {
+        if (!data[field] || typeof data[field] !== "string") {
           return res.status(400).json(
-            new ApiResponse(false,`Invalid/Insufficient data provided for the field :  ${requiredFields[i]}`)
-          )
-        } else {
-          obj[requiredFields[i]]=data[requiredFields[i]]
+            new ApiResponse(false, `Invalid/Insufficient data provided for the field: ${field}`)
+          );
         }
+        obj[field] = data[field];
       }
       credential.data=obj
     }

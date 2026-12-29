@@ -51,7 +51,7 @@ export default function WorkspacePage() {
     <main className="site-shell workspace-shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>synvoraith<span className="brand-muted">.ai</span></span></Link>
-        <nav className="topnav"><span>Workspace</span><Link href="/">Home</Link></nav>
+        <nav className="topnav"><span>Workspace</span><Link href="/agents">AI Agents</Link><Link href="/">Home</Link></nav>
       </header>
       <section className="workspace-section">
         <div className="section-heading"><div><div className="eyebrow">YOUR ACCOUNT</div><h1>Your workflows</h1></div><button className="primary-button" type="button" onClick={createWorkflow} disabled={creating}>{creating ? "Creating…" : "+ New workflow"}</button></div>

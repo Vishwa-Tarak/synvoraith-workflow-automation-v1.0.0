@@ -1,4 +1,5 @@
 import connectDB from "../lib/connectDB.js";
+import DemoRateLimit from "../models/demoRateLimit.model.js";
 import { createCredentialForms, createNodeActions, createToolForm, createTriggerActions } from "./seed.js";
 import { CredentialForm } from "../models/credential.model.js";
 import { NodeAction } from "../models/node.model.js";
@@ -10,9 +11,8 @@ export default async function startServer(app: any) {
 
   try {
     await connectDB();
+    await DemoRateLimit.init();
 
-    // Populate the editor's built-in catalog only when each collection is empty.
-    // This keeps restarts from inserting duplicate seed records.
     if (await TriggerAction.countDocuments() === 0) await createTriggerActions();
     if (await NodeAction.countDocuments() === 0) await createNodeActions();
     if (await CredentialForm.countDocuments() === 0) await createCredentialForms();

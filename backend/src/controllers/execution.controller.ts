@@ -178,6 +178,11 @@ export async function executeWebhookTrigger(req: Request, res: Response) {
                 new ApiResponse(false, `User not found with given username`)
             )
         }
+        if (user.isDemo) {
+            return res.status(403).json(
+                new ApiResponse(false, "Public webhook execution is disabled for demo workspaces.")
+            );
+        }
 
         const workflow = await Workflow.findOne({
             owner: user._id,
@@ -281,7 +286,7 @@ export async function executeWebhookTrigger(req: Request, res: Response) {
     }
 }
 
-async function startNewTelegramConversation(userId:mongoose.Schema.Types.ObjectId,data:any,redis:any,chat_id:string) {
+async function startNewTelegramConversation(userId: mongoose.Types.ObjectId,data:any,redis:any,chat_id:string) {
     const allTriggers = await Trigger.aggregate([
         {
             $match: {
@@ -392,8 +397,11 @@ export async function telegramWebhook(req: Request, res: Response) {
                 message: 'User not found with provided username in params'
             })
         }
+        if (user.isDemo) {
+            return res.status(403).json({ message: "Telegram execution is disabled for demo workspaces." });
+        }
         
-        const userId:mongoose.Schema.Types.ObjectId = user._id
+        const userId: mongoose.Types.ObjectId = user._id as mongoose.Types.ObjectId
 
         let credential = await Credential.aggregate([
             {

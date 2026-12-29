@@ -16,12 +16,17 @@ const userSchema = new Schema({
   password:{
     type:String,
     required:true,
+  },
+  isDemo: {
+    type: Boolean,
+    default: false,
+    index: true
   }
 },{
   timestamps:true
 })
 
-userSchema.methods.comparePassword = async function (candidatePassword) {
+userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
@@ -33,10 +38,10 @@ userSchema.pre("save", async function (next) {
     this.password=await bcrypt.hash(this.password,5)
     return next();
   } catch (err) {
-    return next(err);
+    return next(err as Error);
   }
 });
 
 const User = mongoose.model("User",userSchema);
 
-export default User;  
+export default User;
