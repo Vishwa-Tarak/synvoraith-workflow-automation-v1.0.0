@@ -61,7 +61,12 @@ export const limitDemoEntry = createMongoRateLimiter([
   { scope: "demo-entry-ip", limit: 10, windowMs: 60 * 60 * 1000, identity: ipIdentity },
 ]);
 
-export const limitDemoChat = createMongoRateLimiter([
+const demoChatLimiter = createMongoRateLimiter([
   { scope: "demo-chat-ip", limit: 20, windowMs: 10 * 60 * 1000, identity: ipIdentity },
   { scope: "demo-chat-account-ip", limit: 20, windowMs: 10 * 60 * 1000, identity: demoAccountIdentity },
 ]);
+
+export const limitDemoChat = (req: Request, res: Response, next: NextFunction) => {
+  if (!(req as any).user?.isDemo) return next();
+  return demoChatLimiter(req, res, next);
+};
