@@ -1,5 +1,5 @@
 import connectDB from "../lib/connectDB.js";
-import { DemoRateLimit } from "../models/demoRateLimit.model.js";
+import DemoRateLimit from "../models/demoRateLimit.model.js";
 import { createCredentialForms, createNodeActions, createToolForm, createTriggerActions } from "./seed.js";
 import { CredentialForm } from "../models/credential.model.js";
 import { NodeAction } from "../models/node.model.js";
