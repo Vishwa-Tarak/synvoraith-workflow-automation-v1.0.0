@@ -1,7 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
+import type { Model } from "mongoose";
 import { createHash } from "node:crypto";
 import ApiResponse from "../lib/ApiResponse.js";
 import DemoRateLimit from "../models/demoRateLimit.model.js";
+
+const RateLimitModel = DemoRateLimit as Model<any>;
 
 type LimitRule = { scope: string; limit: number; windowMs: number; identity: (req: Request) => string };
 
@@ -20,7 +23,7 @@ async function consume(rule: LimitRule, req: Request) {
   };
   const options = { upsert: true, new: true, setDefaultsOnInsert: true };
   try {
-    return await DemoRateLimit.findOneAndUpdate({ key, windowStart }, update, options).lean();
+    return await RateLimitModel.findOneAndUpdate({ key, windowStart }, update, options).lean();
   } catch (error: any) {
     // A simultaneous first request can win the unique-index insert. Retry as an update.
     if (error?.code !== 11000) throw error;
