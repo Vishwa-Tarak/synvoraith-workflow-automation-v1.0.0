@@ -15,6 +15,8 @@ import executionInstanceRouter from "./routes/execution.route.js";
 import agentRouter from "./routes/agent.route.js";
 
 const app = express();
+// Render terminates TLS at its proxy; trust the single forwarded client hop for IP-based limits.
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
