@@ -6,7 +6,7 @@ This preview is intentionally isolated from the production API and production Mo
 
 Open the planned sync and review the proposed free-tier service:
 
-https://dashboard.render.com/blueprint/exs-dcpf6tt9fdbs73bklkpg/sync/exe-dcpf78t6e07s73dne510
+https://dashboard.render.com/blueprint/exs-dcpf6tt9fdbs73bklkpg/sync/exe-dcpf7kjtqb8s73aliv0g
 
 The Blueprint reads `render.preview.yaml` from `feature/ai-agents-hub-integration` and creates a separate API service. It does not update the existing `synvoraith-workflow-api` production service.
 
@@ -49,6 +49,18 @@ After the preview API is live and Netlify has rebuilt the deploy preview:
 7. Confirm manual, public webhook, and Telegram workflow execution are rejected for the demo identity.
 8. Confirm a normal signed-in test account can still use its own agents and existing workflow features.
 
-## 4. Production safety
+## 4. Demo abuse and cost controls
+
+The backend enforces shared MongoDB-backed fixed-window limits:
+
+- Public demo session creation: 10 requests per client IP per hour.
+- Demo chat: 20 requests per client IP per 10 minutes.
+- Demo chat: 20 requests per demo account/client IP pair per 10 minutes.
+
+The counters use atomic MongoDB updates, a unique compound index, and a TTL index for cleanup. The backend creates the indexes before it starts listening. If the rate-limit store is unavailable, demo entry and demo chat fail closed with HTTP 503. Requests over the limit receive HTTP 429 and a `Retry-After` header.
+
+Set an independent spending limit/budget alert for the OpenAI project used by the preview. Provider-side limits are an additional safeguard and do not replace the application limits.
+
+## 5. Production safety
 
 The existing production API remains on `main`. Keep this integration pull request unmerged until the preview checks above pass and the production rollout is explicitly approved.
